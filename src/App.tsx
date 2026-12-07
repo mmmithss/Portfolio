@@ -38,9 +38,9 @@ function AppShell() {
     <>
       <CustomCursor />
       <Routes>
-        <Route path="/" element={<Navigate to="/portfolio" replace />} />
-        <Route path="/portfolio" element={<Portfolio />} />
-        <Route path="*" element={<Navigate to="/portfolio" replace />} />
+        <Route path="/" element={<Navigate to="/mithilesh" replace />} />
+        <Route path="/mithilesh" element={<Portfolio />} />
+        <Route path="*" element={<Navigate to="/mithilesh" replace />} />
       </Routes>
     </>
   )

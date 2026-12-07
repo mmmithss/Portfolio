@@ -4,7 +4,7 @@ import { motion, useMotionValue, useSpring } from 'motion/react'
 
 export function CustomCursor() {
   const { pathname } = useLocation()
-  const isPortfolio = pathname.startsWith('/portfolio') || pathname === '/'
+  const isPortfolio = pathname.startsWith('/mithilesh') || pathname === '/'
 
   const [finePointer, setFinePointer] = useState(false)
   const [visible, setVisible] = useState(false)
