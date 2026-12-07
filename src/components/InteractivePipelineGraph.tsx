@@ -69,10 +69,10 @@ export function InteractivePipelineGraph() {
     damping: 22,
   })
 
-  // Z-axis arrival tilt: tilts flat into the viewport as user scrolls into section
-  const planeRotateX = useTransform(smoothProgress, [0, 0.38, 0.72, 1], [11, 0, 0, -6])
-  const planeZ = useTransform(smoothProgress, [0, 0.38, 0.72, 1], [-85, 0, 0, -50])
-  const planeScale = useTransform(smoothProgress, [0, 0.38, 0.72, 1], [0.95, 1, 1, 0.97])
+  // Z-axis arrival settle: flattens cleanly into view and locks steady while inspecting
+  const planeRotateX = useTransform(smoothProgress, [0, 0.26, 1], [8, 0, 0])
+  const planeZ = useTransform(smoothProgress, [0, 0.26, 1], [-45, 0, 0])
+  const planeScale = useTransform(smoothProgress, [0, 0.26, 1], [0.97, 1, 1])
 
   useEffect(() => {
     if (!autoTrace) return

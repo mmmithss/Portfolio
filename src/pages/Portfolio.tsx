@@ -73,26 +73,26 @@ interface ZDepthCardProps {
 
 /**
  * Scroll-reactive 3D Z-axis card wrapper:
- * enters from deeper Z-space with slight pitch tilt, locks flat in reading zone,
- * and subtly recedes on exit.
+ * enters smoothly from slight Z-depth as it approaches the viewport,
+ * then locks completely flat and solid for distraction-free reading.
  */
 function ZDepthCard({ children, index = 0, className = '' }: ZDepthCardProps) {
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ['start end', 'end start'],
+    offset: ['start 95%', 'start 52%'],
   })
 
   const smooth = useSpring(scrollYProgress, {
-    stiffness: 110,
-    damping: 22,
-    mass: 0.75,
+    stiffness: 120,
+    damping: 26,
+    mass: 0.7,
   })
 
-  const z = useTransform(smooth, [0, 0.28, 0.72, 1], [-85 - (index % 3) * 18, 0, 0, -45])
-  const rotateX = useTransform(smooth, [0, 0.28, 0.72, 1], [9, 0, 0, -5])
-  const scale = useTransform(smooth, [0, 0.28, 0.72, 1], [0.94, 1, 1, 0.97])
-  const opacity = useTransform(smooth, [0, 0.16, 0.85, 1], [0.35, 1, 1, 0.65])
+  const z = useTransform(smooth, [0, 1], [-36 - (index % 3) * 10, 0])
+  const rotateX = useTransform(smooth, [0, 1], [4.5, 0])
+  const scale = useTransform(smooth, [0, 1], [0.97, 1])
+  const opacity = useTransform(smooth, [0, 1], [0.7, 1])
 
   return (
     <div ref={ref} style={{ perspective: '1100px' }} className="h-full">
@@ -114,27 +114,50 @@ function ZDepthCard({ children, index = 0, className = '' }: ZDepthCardProps) {
 
 export function Portfolio() {
   const pageRef = useRef<HTMLDivElement>(null)
+  const skillsRef = useRef<HTMLElement>(null)
+  const experienceRef = useRef<HTMLElement>(null)
+  const projectsRef = useRef<HTMLElement>(null)
   const projectsTrackRef = useRef<HTMLDivElement>(null)
+
   const [contactOpen, setContactOpen] = useState(false)
   const [approachOpen, setApproachOpen] = useState(true)
   const [expandedSystemId, setExpandedSystemId] = useState<string | null>(EXPERIENCE.systems[0].id)
 
   const { scrollYProgress } = useScroll()
   const smoothPage = useSpring(scrollYProgress, {
-    stiffness: 75,
-    damping: 22,
+    stiffness: 90,
+    damping: 24,
   })
 
-  // 1. Horizontal -> Diagonal -> Vertical morphing Terracotta Blade across scroll
-  const bladeRotate = useTransform(smoothPage, [0, 0.22, 0.45, 0.75, 1], [-8, -42, -90, -72, -14])
-  const bladeX = useTransform(smoothPage, [0, 0.35, 0.7, 1], ['0%', '-26%', '18%', '-8%'])
-  const bladeY = useTransform(smoothPage, [0, 0.35, 0.7, 1], ['-8%', '10%', '-12%', '16%'])
-  const bladeScaleX = useTransform(smoothPage, [0, 0.4, 0.8, 1], [1.35, 0.95, 1.25, 1.4])
+  // Section-synced progress drivers (stay aligned on both desktop and stacked mobile)
+  const { scrollYProgress: skillsProgress } = useScroll({
+    target: skillsRef,
+    offset: ['start 95%', 'start 25%'],
+  })
+  const smoothSkills = useSpring(skillsProgress, { stiffness: 90, damping: 24 })
 
-  // 2. Full-page Charcoal Curtain opening from horizontal slit to full viewport, then closing vertically
+  const { scrollYProgress: expProgress } = useScroll({
+    target: experienceRef,
+    offset: ['start 88%', 'end 25%'],
+  })
+  const smoothExp = useSpring(expProgress, { stiffness: 90, damping: 24 })
+
+  const { scrollYProgress: projProgress } = useScroll({
+    target: projectsRef,
+    offset: ['start 88%', 'start 22%'],
+  })
+  const smoothProj = useSpring(projProgress, { stiffness: 90, damping: 24 })
+
+  // 1. Terracotta Blade: rotates cleanly from horizontal/diagonal hero slash -> vertical side spine as Tools enters
+  const bladeRotate = useTransform(smoothSkills, [0, 1], [-8, -90])
+  const bladeX = useTransform(smoothSkills, [0, 1], ['0%', '-42%'])
+  const bladeY = useTransform(smoothSkills, [0, 1], ['-8%', '12%'])
+  const bladeOpacity = useTransform(smoothSkills, [0, 0.85, 1], [0.92, 0.3, 0.18])
+
+  // 2. Charcoal Curtain: synced directly to Insytelli Work Experience entry & exit
   const charcoalClip = useTransform(
-    smoothPage,
-    [0.18, 0.34, 0.56, 0.7],
+    smoothExp,
+    [0, 0.14, 0.86, 1],
     [
       'inset(50% 0% 50% 0%)',
       'inset(0% 0% 0% 0%)',
@@ -143,20 +166,15 @@ export function Portfolio() {
     ],
   )
 
-  // 3. Full-page Botanical Sage Iris opening outward over Projects & Education
+  // 3. Botanical Sage Iris: synced directly to Personal Projects entry
   const sageIrisClip = useTransform(
-    smoothPage,
-    [0.58, 0.76, 1],
-    ['circle(0% at 88% 55%)', 'circle(145% at 50% 50%)', 'circle(145% at 50% 50%)'],
+    smoothProj,
+    [0, 1],
+    ['circle(0% at 50% 45%)', 'circle(145% at 50% 45%)'],
   )
 
-  // 4. Deep Z-plane rotating geometric radar & floating stars
-  const deepRadarZ = useTransform(smoothPage, [0, 0.5, 1], [-140, -30, -160])
-  const deepRadarRotate = useTransform(smoothPage, [0, 1], [0, 180])
-  const deepRadarY = useTransform(smoothPage, [0, 1], [0, 160])
-  const midStarsZ = useTransform(smoothPage, [0, 0.5, 1], [20, 80, -15])
-  const midStarsY = useTransform(smoothPage, [0, 1], [0, -140])
-
+  // 4. Subtle, calm radar drift
+  const deepRadarRotate = useTransform(smoothPage, [0, 1], [0, 90])
   const depthBarHeight = useTransform(smoothPage, [0, 1], ['8%', '100%'])
 
   function scrollProjects(direction: 'left' | 'right') {
@@ -220,37 +238,27 @@ export function Portfolio() {
           />
         </motion.div>
 
-        {/* Morphing Terracotta Blade: rotates from Horizontal/Diagonal (-8deg) -> Vertical (-90deg) as you scroll */}
+        {/* Morphing Terracotta Blade: rotates cleanly from horizontal/diagonal hero slash -> vertical side spine */}
         <motion.div
           style={{
             rotate: bladeRotate,
             x: bladeX,
             y: bladeY,
-            scaleX: bladeScaleX,
+            opacity: bladeOpacity,
             transformStyle: 'preserve-3d',
           }}
-          className="absolute -top-24 right-[-15%] h-[360px] w-[140%] bg-[#C25227]/90 shadow-[0_24px_80px_rgba(194,82,39,0.22)] sm:h-[420px]"
+          className="absolute -top-24 right-[-15%] h-[360px] w-[140%] bg-[#C25227] shadow-[0_24px_80px_rgba(194,82,39,0.2)] sm:h-[420px]"
         >
           <div className="absolute inset-x-0 bottom-5 h-px bg-[#FAF8F5]/45" />
           <div className="absolute inset-x-0 top-6 h-px bg-[#2F5D3A]/45" />
         </motion.div>
 
-        {/* Deep Z-Plane Continuously + Scroll Rotating Botanical Radar */}
+        {/* Subtle Botanical Radar */}
         <motion.div
-          style={{
-            z: deepRadarZ,
-            rotate: deepRadarRotate,
-            y: deepRadarY,
-            transformStyle: 'preserve-3d',
-          }}
-          className="absolute top-[36%] -left-24 h-80 w-80 opacity-45 sm:h-[430px] sm:w-[430px]"
+          style={{ rotate: deepRadarRotate }}
+          className="absolute top-[38%] -left-28 h-80 w-80 opacity-25 sm:h-[420px] sm:w-[420px]"
         >
-          <motion.svg
-            viewBox="0 0 240 240"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 48, repeat: Infinity, ease: 'linear' }}
-            className="h-full w-full"
-          >
+          <svg viewBox="0 0 240 240" className="h-full w-full">
             <circle
               cx="120"
               cy="120"
@@ -266,35 +274,12 @@ export function Portfolio() {
               r="76"
               fill="none"
               stroke="#C25227"
-              strokeOpacity="0.26"
+              strokeOpacity="0.24"
               strokeWidth="1.5"
             />
-            <line x1="120" y1="0" x2="120" y2="240" stroke="#16181A" strokeOpacity="0.1" />
-            <line x1="0" y1="120" x2="240" y2="120" stroke="#16181A" strokeOpacity="0.1" />
-          </motion.svg>
-        </motion.div>
-
-        {/* Mid Z-Plane Continuously Drifting 4-Point Star Sparks */}
-        <motion.div
-          style={{
-            z: midStarsZ,
-            y: midStarsY,
-            transformStyle: 'preserve-3d',
-          }}
-          className="hidden items-center gap-3 text-lg text-[#16181A]/30 lg:fixed lg:top-16 lg:left-[46%] lg:flex"
-        >
-          {['text-[#16181A]/35', 'text-[#C25227]/70', 'text-[#2F5D3A]/70', 'text-[#16181A]/35'].map(
-            (cls, idx) => (
-              <motion.span
-                key={idx}
-                animate={{ y: [0, -6, 0], opacity: [0.5, 1, 0.5] }}
-                transition={{ duration: 2.6 + idx * 0.4, repeat: Infinity, ease: 'easeInOut' }}
-                className={cls}
-              >
-                ✦
-              </motion.span>
-            ),
-          )}
+            <line x1="120" y1="0" x2="120" y2="240" stroke="#16181A" strokeOpacity="0.08" />
+            <line x1="0" y1="120" x2="240" y2="120" stroke="#16181A" strokeOpacity="0.08" />
+          </svg>
         </motion.div>
 
         {/* Bottom-Right Scroll Progress Bar (no label) */}
@@ -427,7 +412,7 @@ export function Portfolio() {
         </section>
 
         {/* SECTION 01: TOOLS & LANGUAGES (Asymmetric Staggered Chamfered Cards) */}
-        <section id="inventory" className="mt-16 space-y-6 sm:mt-20">
+        <section id="inventory" ref={skillsRef} className="mt-16 space-y-6 sm:mt-20">
           <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#D6D1C7] bg-[#FAF8F5]/85 px-4 py-3.5 backdrop-blur-sm">
             <div>
               <p className="font-mono text-xs font-semibold tracking-[0.18em] text-[#C25227] uppercase">
@@ -562,7 +547,7 @@ export function Portfolio() {
         </section>
 
         {/* SECTION 03: WORK EXPERIENCE (Highlighted Insytelli Services LLP + Metric A & B moved here) */}
-        <section id="experience" className="mt-16 space-y-6 sm:mt-20">
+        <section id="experience" ref={experienceRef} className="mt-16 space-y-6 sm:mt-20">
           <div
             style={{
               clipPath:
@@ -703,7 +688,7 @@ export function Portfolio() {
         </section>
 
         {/* SECTION 04: PERSONAL PROJECTS (Horizontally Scrollable) */}
-        <section id="projects" className="mt-20 space-y-6 sm:mt-24">
+        <section id="projects" ref={projectsRef} className="mt-20 space-y-6 sm:mt-24">
           <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#D6D1C7] bg-[#FAF8F5]/85 px-4 py-3.5 backdrop-blur-sm">
             <div>
               <p className="font-mono text-xs font-semibold tracking-[0.18em] text-[#C25227] uppercase">
