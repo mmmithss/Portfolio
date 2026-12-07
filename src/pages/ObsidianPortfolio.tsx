@@ -1,7 +1,10 @@
+import { useRef } from 'react'
 import { motion } from 'motion/react'
 import {
   Activity,
   ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
   Github,
   Globe,
   Mail,
@@ -38,6 +41,18 @@ const PIPELINE_STAGES = [
 ]
 
 export function ObsidianPortfolio() {
+  const projectsTrackRef = useRef<HTMLDivElement>(null)
+
+  function scrollProjects(direction: 'left' | 'right') {
+    const track = projectsTrackRef.current
+    if (!track) return
+    const offset = Math.max(300, Math.round(track.clientWidth * 0.72))
+    track.scrollBy({
+      left: direction === 'right' ? offset : -offset,
+      behavior: 'smooth',
+    })
+  }
+
   return (
     <div className="relative min-h-screen bg-[#09090b] text-zinc-100 selection:bg-emerald-400/20 selection:text-emerald-200">
       {/* Ambient active background glows */}
@@ -317,18 +332,42 @@ export function ObsidianPortfolio() {
           </div>
         </section>
 
-        {/* PERSONAL PROJECTS */}
+        {/* PERSONAL PROJECTS (Horizontally Scrollable) */}
         <section id="projects" className="mt-16 space-y-6 sm:mt-20">
-          <div>
-            <p className="font-mono text-xs tracking-widest text-emerald-400 uppercase">
-              Selected Builds
-            </p>
-            <h2 className="mt-1 text-2xl font-bold text-white sm:text-3xl 2xl:text-4xl">
-              Personal Projects
-            </h2>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="font-mono text-xs tracking-widest text-emerald-400 uppercase">
+                Selected Builds
+              </p>
+              <h2 className="mt-1 text-2xl font-bold text-white sm:text-3xl 2xl:text-4xl">
+                Personal Projects
+              </h2>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => scrollProjects('left')}
+                aria-label="Scroll projects left"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-zinc-900/80 text-zinc-200 transition hover:border-emerald-400/50 hover:text-emerald-300"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollProjects('right')}
+                aria-label="Scroll projects right"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-zinc-900/80 text-zinc-200 transition hover:border-emerald-400/50 hover:text-emerald-300"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div
+            ref={projectsTrackRef}
+            className="horizontal-scroll-dark flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 scroll-smooth"
+          >
             {PROJECTS.map((project, idx) => (
               <motion.div
                 key={project.id}
@@ -336,6 +375,7 @@ export function ObsidianPortfolio() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.45, delay: idx * 0.07 }}
+                className="w-[84vw] max-w-[360px] shrink-0 snap-start sm:w-[390px] sm:max-w-none lg:w-[440px] 2xl:w-[490px]"
               >
                 <SpotlightCard className="h-full p-5 2xl:p-6">
                   <div className="flex h-full flex-col justify-between gap-5">

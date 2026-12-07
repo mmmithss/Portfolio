@@ -4,6 +4,8 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  ChevronLeft,
+  ChevronRight,
   Cpu,
   Github,
   Globe,
@@ -93,7 +95,18 @@ function ZDepthCard({ children, index = 0, className = '' }: ZDepthCardProps) {
 
 export function CanvasPortfolio() {
   const pageRef = useRef<HTMLDivElement>(null)
+  const projectsTrackRef = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll()
+
+  function scrollProjects(direction: 'left' | 'right') {
+    const track = projectsTrackRef.current
+    if (!track) return
+    const offset = Math.max(300, Math.round(track.clientWidth * 0.72))
+    track.scrollBy({
+      left: direction === 'right' ? offset : -offset,
+      behavior: 'smooth',
+    })
+  }
   const smoothPage = useSpring(scrollYProgress, {
     stiffness: 80,
     damping: 22,
@@ -190,15 +203,9 @@ export function CanvasPortfolio() {
           <span>✦</span>
         </motion.div>
 
-        {/* Bottom-Right Z-Axis Scroll Telemetry Bar */}
-        <div className="fixed right-5 bottom-5 hidden flex-col items-center gap-2 xl:flex">
-          <span
-            style={{ writingMode: 'vertical-rl' }}
-            className="font-mono text-[10px] tracking-[0.22em] text-[#16181A]/45 uppercase"
-          >
-            Z-AXIS
-          </span>
-          <div className="h-20 w-1 overflow-hidden bg-[#16181A]/10">
+        {/* Bottom-Right Scroll Progress Bar */}
+        <div className="fixed right-5 bottom-5 hidden flex-col items-center xl:flex">
+          <div className="h-24 w-1 overflow-hidden bg-[#16181A]/10">
             <motion.div style={{ height: depthBarHeight }} className="w-full bg-[#C25227]" />
           </div>
         </div>
@@ -518,20 +525,48 @@ export function CanvasPortfolio() {
           </div>
         </section>
 
-        {/* SECTION 04: PERSONAL PROJECTS */}
+        {/* SECTION 04: PERSONAL PROJECTS (Horizontally Scrollable) */}
         <section id="projects" className="mt-16 space-y-6 sm:mt-20">
-          <div className="border-b border-[#D6D1C7] pb-3.5">
-            <p className="font-mono text-xs font-semibold tracking-[0.18em] text-[#C25227] uppercase">
-              04 // Projects
-            </p>
-            <h2 className="mt-1 font-tactical-display text-2xl font-bold text-[#16181A] sm:text-3xl">
-              Personal Projects
-            </h2>
+          <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#D6D1C7] pb-3.5">
+            <div>
+              <p className="font-mono text-xs font-semibold tracking-[0.18em] text-[#C25227] uppercase">
+                04 // Projects
+              </p>
+              <h2 className="mt-1 font-tactical-display text-2xl font-bold text-[#16181A] sm:text-3xl">
+                Personal Projects
+              </h2>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => scrollProjects('left')}
+                aria-label="Scroll projects left"
+                className="flex h-9 w-9 items-center justify-center border border-[#16181A]/20 bg-[#FAF8F5] text-[#16181A] transition hover:border-[#C25227] hover:bg-[#16181A] hover:text-white"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollProjects('right')}
+                aria-label="Scroll projects right"
+                className="flex h-9 w-9 items-center justify-center border border-[#16181A]/20 bg-[#FAF8F5] text-[#16181A] transition hover:border-[#C25227] hover:bg-[#16181A] hover:text-white"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div
+            ref={projectsTrackRef}
+            className="horizontal-scroll-light flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 scroll-smooth"
+          >
             {PROJECTS.map((project, idx) => (
-              <ZDepthCard key={project.id} index={idx}>
+              <div
+                key={project.id}
+                className="w-[84vw] max-w-[360px] shrink-0 snap-start sm:w-[390px] sm:max-w-none lg:w-[440px] 2xl:w-[490px]"
+              >
+                <ZDepthCard index={idx}>
                 <div className="tactical-panel flex h-full flex-col justify-between gap-5 p-5 transition hover:border-[#16181A] hover:shadow-[6px_6px_0_0_#C25227]">
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-2">
@@ -603,7 +638,8 @@ export function CanvasPortfolio() {
                     </div>
                   </div>
                 </div>
-              </ZDepthCard>
+                </ZDepthCard>
+              </div>
             ))}
           </div>
         </section>
