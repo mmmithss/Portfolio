@@ -4,7 +4,7 @@ import { motion, useMotionValue, useSpring } from 'motion/react'
 
 export function CustomCursor() {
   const { pathname } = useLocation()
-  const isCanvas = pathname.startsWith('/canvas')
+  const isPortfolio = pathname.startsWith('/portfolio') || pathname === '/'
 
   const [finePointer, setFinePointer] = useState(false)
   const [visible, setVisible] = useState(false)
@@ -24,7 +24,7 @@ export function CustomCursor() {
     return () => media.removeEventListener('change', sync)
   }, [])
 
-  const active = isCanvas && finePointer
+  const active = isPortfolio && finePointer
 
   useEffect(() => {
     document.body.classList.toggle('has-custom-cursor', active)

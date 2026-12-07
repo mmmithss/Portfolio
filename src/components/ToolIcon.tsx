@@ -2,7 +2,6 @@ import {
   BarChart3,
   Bot,
   Box,
-  Boxes,
   Braces,
   BugPlay,
   Compass,
@@ -69,9 +68,39 @@ export function ToolIcon({ name, className = 'h-3.5 w-3.5 shrink-0' }: ToolIconP
     case 'Cypher':
       return <Share2 className={className} />
     case 'C++':
-      return <Boxes className={className} />
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className}>
+          <path
+            d="M12 2.5L20 7v10l-8 4.5L4 17V7l8-4.5Z"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M10.8 9.6a3 3 0 1 0 0 4.8M13.5 12h2.6M14.8 10.7v2.6M16.9 12h2.2M18 10.9v2.2"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </svg>
+      )
     case 'C':
-      return <Braces className={className} />
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className}>
+          <path
+            d="M12 2.5L20 7v10l-8 4.5L4 17V7l8-4.5Z"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M14.6 9.3a3.6 3.6 0 1 0 0 5.4"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+          />
+        </svg>
+      )
     case 'Bash':
       return <Terminal className={className} />
 
@@ -98,6 +127,8 @@ export function ToolIcon({ name, className = 'h-3.5 w-3.5 shrink-0' }: ToolIconP
       return <Layers className={className} />
     case 'ReactFlow':
       return <Workflow className={className} />
+    case 'React Query':
+      return <Zap className={className} />
     case 'D3.js':
       return <BarChart3 className={className} />
 
@@ -106,6 +137,12 @@ export function ToolIcon({ name, className = 'h-3.5 w-3.5 shrink-0' }: ToolIconP
       return <Flame className={className} />
     case 'ONNX Runtime (INT8)':
       return <Cpu className={className} />
+    case 'NLP':
+    case 'OCR':
+      return <Sparkles className={className} />
+    case 'LangChain':
+    case 'LangGraph':
+      return <Workflow className={className} />
     case 'FAISS':
       return <Radar className={className} />
     case 'GLiNER':
@@ -119,6 +156,7 @@ export function ToolIcon({ name, className = 'h-3.5 w-3.5 shrink-0' }: ToolIconP
 
     // Data, Auth & DevOps
     case 'PostgreSQL':
+    case 'Redis':
       return <Database className={className} />
     case 'MongoDB':
       return (
@@ -147,6 +185,9 @@ export function ToolIcon({ name, className = 'h-3.5 w-3.5 shrink-0' }: ToolIconP
       return <Braces className={className} />
     case 'Postman':
       return <Send className={className} />
+    case 'Antigravity':
+    case 'Claude Code':
+      return <Bot className={className} />
 
     default:
       return <Cpu className={className} />

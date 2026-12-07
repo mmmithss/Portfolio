@@ -2,6 +2,7 @@ import {
   ArrowUp,
   Briefcase,
   Compass,
+  FileDown,
   FolderGit2,
   Github,
   GraduationCap,
@@ -19,8 +20,9 @@ export interface SideSectionItem {
 }
 
 interface SideNavRailsProps {
-  variant: 'obsidian' | 'canvas'
+  variant?: 'obsidian' | 'canvas'
   sections: SideSectionItem[]
+  onOpenContact?: () => void
 }
 
 const ICON_MAP: Record<SideSectionItem['icon'], LucideIcon> = {
@@ -43,7 +45,7 @@ const SOCIAL_LINKS = [
  * - Right rail: social/contact links (icons only, slides open to the left on hover)
  * - Compact floating corner icons on small mobile (< sm) with no full-width top bar
  */
-export function SideNavRails({ variant, sections }: SideNavRailsProps) {
+export function SideNavRails({ variant = 'canvas', sections, onOpenContact }: SideNavRailsProps) {
   const isCanvas = variant === 'canvas'
 
   const itemBase = isCanvas
@@ -101,13 +103,30 @@ export function SideNavRails({ variant, sections }: SideNavRailsProps) {
         })}
       </nav>
 
-      {/* RIGHT SIDE RAIL: Social & Contact icons (desktop & tablet sm+) */}
+      {/* RIGHT SIDE RAIL: Social, Contact & Resume icons (desktop & tablet sm+) */}
       <aside
-        aria-label="Social Links"
+        aria-label="Social and Contact Links"
         className="fixed top-1/2 right-3 z-40 hidden -translate-y-1/2 flex-col items-end gap-2 sm:flex lg:right-4"
       >
         {SOCIAL_LINKS.map((item) => {
           const Icon = item.icon
+          if (!item.external && onOpenContact) {
+            return (
+              <button
+                key={item.label}
+                type="button"
+                onClick={onOpenContact}
+                aria-label={item.label}
+                className={`group/rail flex h-10 max-w-[40px] flex-row-reverse items-center overflow-hidden rounded-full transition-all duration-200 ease-out hover:max-w-[150px] focus-visible:max-w-[150px] ${itemBase}`}
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center">
+                  <Icon className={`h-4 w-4 transition-colors ${accentIcon}`} />
+                </span>
+                <span className={`whitespace-nowrap pl-3.5 ${labelFont}`}>Contact</span>
+              </button>
+            )
+          }
+
           return (
             <a
               key={item.label}
@@ -124,6 +143,18 @@ export function SideNavRails({ variant, sections }: SideNavRailsProps) {
             </a>
           )
         })}
+
+        <a
+          href={PROFILE.resumeUrl}
+          download="Mithilesh_Narayanan_Resume.pdf"
+          aria-label="Download Resume"
+          className={`group/rail flex h-10 max-w-[40px] flex-row-reverse items-center overflow-hidden rounded-full transition-all duration-200 ease-out hover:max-w-[165px] focus-visible:max-w-[165px] ${itemBase}`}
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center">
+            <FileDown className={`h-4 w-4 transition-colors ${accentIcon}`} />
+          </span>
+          <span className={`whitespace-nowrap pl-3.5 ${labelFont}`}>Resume PDF</span>
+        </a>
       </aside>
 
       {/* MOBILE COMPACT FLOATING CORNERS (< sm, no full-width top bar) */}
@@ -159,6 +190,19 @@ export function SideNavRails({ variant, sections }: SideNavRailsProps) {
         >
           {SOCIAL_LINKS.map((item) => {
             const Icon = item.icon
+            if (!item.external && onOpenContact) {
+              return (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={onOpenContact}
+                  aria-label="Contact"
+                  className="flex h-8 w-8 items-center justify-center rounded-full"
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                </button>
+              )
+            }
             return (
               <a
                 key={item.label}
@@ -172,6 +216,14 @@ export function SideNavRails({ variant, sections }: SideNavRailsProps) {
               </a>
             )
           })}
+          <a
+            href={PROFILE.resumeUrl}
+            download="Mithilesh_Narayanan_Resume.pdf"
+            aria-label="Download Resume"
+            className="flex h-8 w-8 items-center justify-center rounded-full"
+          >
+            <FileDown className="h-3.5 w-3.5" />
+          </a>
         </div>
       </div>
     </>

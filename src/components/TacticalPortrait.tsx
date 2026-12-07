@@ -207,8 +207,7 @@ export function TacticalPortrait() {
 
             {/* Bottom Spec Strip */}
             <div className="mt-2 flex items-center justify-between px-2 pb-1 font-mono text-[10px] text-zinc-300">
-              <span>LAT 12.97° N · BLR</span>
-              <span className="font-semibold text-[#FAF8F5]">4.8M+ DOCS</span>
+              <span>LAT 12.97° N</span>
             </div>
           </div>
 

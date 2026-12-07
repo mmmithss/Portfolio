@@ -2,9 +2,7 @@ import { useEffect, useRef } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Lenis from 'lenis'
 import { CustomCursor } from './components/CustomCursor'
-import { RouteSwitcher } from './components/RouteSwitcher'
-import { CanvasPortfolio } from './pages/CanvasPortfolio'
-import { ObsidianPortfolio } from './pages/ObsidianPortfolio'
+import { Portfolio } from './pages/Portfolio'
 
 function AppShell() {
   const { pathname } = useLocation()
@@ -40,19 +38,17 @@ function AppShell() {
     <>
       <CustomCursor />
       <Routes>
-        <Route path="/" element={<Navigate to="/obsidian" replace />} />
-        <Route path="/obsidian" element={<ObsidianPortfolio />} />
-        <Route path="/canvas" element={<CanvasPortfolio />} />
-        <Route path="*" element={<Navigate to="/obsidian" replace />} />
+        <Route path="/" element={<Navigate to="/portfolio" replace />} />
+        <Route path="/portfolio" element={<Portfolio />} />
+        <Route path="*" element={<Navigate to="/portfolio" replace />} />
       </Routes>
-      <RouteSwitcher />
     </>
   )
 }
 
 export function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <AppShell />
     </BrowserRouter>
   )

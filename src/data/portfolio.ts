@@ -1,3 +1,5 @@
+import resumePdf from './Mithilesh_CV_2026.pdf?url'
+
 export interface ExperienceItem {
   id: string
   title: string
@@ -44,7 +46,8 @@ export const PROFILE = {
   phone: '+91 9606132607',
   linkedin: 'https://linkedin.com/in/mithilesh-narayanan-a35a1b226',
   github: 'https://github.com/mmmithss',
-  avatarSrc: '/image_1.JPG',
+  avatarSrc: `${import.meta.env.BASE_URL}image_1.JPG`,
+  resumeUrl: resumePdf,
   bioParagraphs: [
     "I'm a Software Engineer interested in building intelligent systems and meaningful products. My work spans AI engineering, backend development, and full-stack applications, with a particular interest in NLP, distributed systems, and scalable architectures.",
     'I enjoy taking ideas from the drawing board to production, exploring new technologies, and solving problems that push me beyond what I already know. For me, engineering is as much about understanding the problem as it is about building the solution.',
@@ -71,7 +74,9 @@ export const EXPERIENCE = {
   period: 'Nov 2025 – Oct 2026',
   location: 'Bengaluru, India',
   about:
-    'The main objective of the startup was market and competitor intelligence. Working with minimal guidance, I built the entire platform from the ground up—making independent technical and architectural decisions across data scraping, AI pipelines, backend APIs, and the web application.',
+    'Insytelli focused on building market and competitive intelligence solutions. Working with minimal supervision, I took ownership of developing core parts of the platform from the ground up, making independent technical and architectural decisions across data acquisition, AI/NLP pipelines, backend systems, and full-stack application development.',
+  aboutLifecycle:
+    'I worked across the entire development lifecycle, from researching and evaluating technologies to designing, implementing, deploying, and optimizing production systems.',
   systems: [
     {
       id: 'platform-rbac',
@@ -251,6 +256,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
       'Next.js 16',
       'React 19',
       'React Native',
+      'React Query',
       'Node.js',
       'Express.js',
       'Tailwind CSS v4',
@@ -265,6 +271,10 @@ export const SKILL_GROUPS: SkillGroup[] = [
     items: [
       'PyTorch',
       'ONNX Runtime (INT8)',
+      'NLP',
+      'OCR',
+      'LangChain',
+      'LangGraph',
       'FAISS',
       'GLiNER',
       'BAAI/bge-m3',
@@ -278,6 +288,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
     items: [
       'PostgreSQL',
       'MongoDB',
+      'Redis',
       'Neo4j',
       'OpenSearch',
       'Keycloak',
@@ -289,6 +300,11 @@ export const SKILL_GROUPS: SkillGroup[] = [
       'Cheerio',
       'Postman',
     ],
+  },
+  {
+    category: 'AI-Assisted Dev',
+    rpgLabel: 'Guild Companions',
+    items: ['Antigravity', 'Claude Code'],
   },
 ]
 
