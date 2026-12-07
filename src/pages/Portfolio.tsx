@@ -80,7 +80,7 @@ function ZDepthCard({ children, index = 0, className = '' }: ZDepthCardProps) {
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ['start 95%', 'start 52%'],
+    offset: ['start 98%', 'start 72%'],
   })
 
   const smooth = useSpring(scrollYProgress, {
@@ -89,10 +89,10 @@ function ZDepthCard({ children, index = 0, className = '' }: ZDepthCardProps) {
     mass: 0.7,
   })
 
-  const z = useTransform(smooth, [0, 1], [-36 - (index % 3) * 10, 0])
-  const rotateX = useTransform(smooth, [0, 1], [4.5, 0])
+  const z = useTransform(smooth, [0, 1], [-32 - (index % 3) * 8, 0])
+  const rotateX = useTransform(smooth, [0, 1], [4, 0])
   const scale = useTransform(smooth, [0, 1], [0.97, 1])
-  const opacity = useTransform(smooth, [0, 1], [0.7, 1])
+  const opacity = useTransform(smooth, [0, 1], [0.75, 1])
 
   return (
     <div ref={ref} style={{ perspective: '1100px' }} className="h-full">
@@ -129,24 +129,24 @@ export function Portfolio() {
     damping: 24,
   })
 
-  // Section-synced progress drivers (stay aligned on both desktop and stacked mobile)
+  // Section-synced entry drivers (consistent across both desktop and tall stacked mobile screens)
   const { scrollYProgress: skillsProgress } = useScroll({
     target: skillsRef,
-    offset: ['start 95%', 'start 25%'],
+    offset: ['start 95%', 'start 35%'],
   })
   const smoothSkills = useSpring(skillsProgress, { stiffness: 90, damping: 24 })
 
-  const { scrollYProgress: expProgress } = useScroll({
+  const { scrollYProgress: expEnterProgress } = useScroll({
     target: experienceRef,
-    offset: ['start 88%', 'end 25%'],
+    offset: ['start 92%', 'start 42%'],
   })
-  const smoothExp = useSpring(expProgress, { stiffness: 90, damping: 24 })
+  const smoothExpEnter = useSpring(expEnterProgress, { stiffness: 95, damping: 24 })
 
   const { scrollYProgress: projProgress } = useScroll({
     target: projectsRef,
-    offset: ['start 88%', 'start 22%'],
+    offset: ['start 92%', 'start 38%'],
   })
-  const smoothProj = useSpring(projProgress, { stiffness: 90, damping: 24 })
+  const smoothProj = useSpring(projProgress, { stiffness: 95, damping: 24 })
 
   // 1. Terracotta Blade: rotates cleanly from horizontal/diagonal hero slash -> vertical side spine as Tools enters
   const bladeRotate = useTransform(smoothSkills, [0, 1], [-8, -90])
@@ -154,19 +154,14 @@ export function Portfolio() {
   const bladeY = useTransform(smoothSkills, [0, 1], ['-8%', '12%'])
   const bladeOpacity = useTransform(smoothSkills, [0, 0.85, 1], [0.92, 0.3, 0.18])
 
-  // 2. Charcoal Curtain: synced directly to Insytelli Work Experience entry & exit
+  // 2. Charcoal Curtain: opens right as Insytelli enters on ANY viewport height, stays steady through Work
   const charcoalClip = useTransform(
-    smoothExp,
-    [0, 0.14, 0.86, 1],
-    [
-      'inset(50% 0% 50% 0%)',
-      'inset(0% 0% 0% 0%)',
-      'inset(0% 0% 0% 0%)',
-      'inset(0% 0% 100% 0%)',
-    ],
+    smoothExpEnter,
+    [0, 1],
+    ['inset(50% 0% 50% 0%)', 'inset(0% 0% 0% 0%)'],
   )
 
-  // 3. Botanical Sage Iris: synced directly to Personal Projects entry
+  // 3. Botanical Sage Iris: smoothly expands over Charcoal right as Personal Projects enters
   const sageIrisClip = useTransform(
     smoothProj,
     [0, 1],

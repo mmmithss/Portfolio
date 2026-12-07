@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion, useScroll, useSpring, useTransform } from 'motion/react'
-import { Activity, Pause, Play, ShieldCheck } from 'lucide-react'
+import { AnimatePresence, motion, useScroll, useSpring, useTransform } from 'motion/react'
+import { Activity, ChevronDown, Pause, Play, ShieldCheck } from 'lucide-react'
 import { SYSTEM_NODES, type SystemNode } from '../data/portfolio'
 
 const EDGES = [
@@ -57,6 +57,7 @@ const ACCENT_BADGE: Record<SystemNode['accent'], string> = {
 export function InteractivePipelineGraph() {
   const containerRef = useRef<HTMLDivElement>(null)
   const [selectedId, setSelectedId] = useState<string>(SYSTEM_NODES[1].id)
+  const [mobileOpenId, setMobileOpenId] = useState<string | null>(SYSTEM_NODES[0].id)
   const [autoTrace, setAutoTrace] = useState(true)
 
   const { scrollYProgress } = useScroll({
@@ -129,7 +130,7 @@ export function InteractivePipelineGraph() {
           <button
             type="button"
             onClick={() => setAutoTrace((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] font-semibold transition ${
+            className={`hidden items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] font-semibold transition lg:inline-flex ${
               autoTrace
                 ? 'border-[#C25227] bg-[#C25227] text-white'
                 : 'border-[#16181A]/20 bg-[#EFECE6] text-[#16181A] hover:border-[#C25227]'
@@ -265,60 +266,100 @@ export function InteractivePipelineGraph() {
           })}
         </div>
 
-        {/* Mobile / Tablet Simple Node Selector (< lg) */}
-        <div className="grid gap-2.5 sm:grid-cols-2 lg:hidden">
+        {/* Mobile / Tablet Single-Open Inline Accordion (< lg) */}
+        <div className="space-y-2.5 lg:hidden">
           {SYSTEM_NODES.map((node, index) => {
-            const isSelected = node.id === selectedId
+            const isOpen = mobileOpenId === node.id
             const meta = TACTICAL_META[node.id] ?? { code: `SYS.0${index + 1}`, title: node.label }
             return (
-              <button
+              <div
                 key={node.id}
-                type="button"
-                onClick={() => handleSelectNode(node.id)}
-                className={`border p-3.5 text-left transition ${
-                  isSelected
+                className={`border transition ${
+                  isOpen
                     ? 'border-[#C25227] bg-[#16181A] text-white shadow-[4px_4px_0_0_#C25227]'
                     : 'border-[#D6D1C7] bg-[#FAF8F5] text-[#16181A] hover:border-[#2F5D3A]'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className={`font-mono text-[10px] font-bold ${
-                      isSelected ? 'text-[#E2794E]' : 'text-[#C25227]'
-                    }`}
-                  >
-                    {meta.code}
-                  </span>
-                  <span
-                    className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
-                      isSelected ? 'bg-white/15 text-white' : 'bg-[#EAE6DD] text-[#16181A]'
-                    }`}
-                  >
-                    {node.metric}
-                  </span>
-                </div>
-                <div className="mt-1.5 font-tactical-display text-sm font-bold">
-                  {meta.title}
-                </div>
-                <div
-                  className={`mt-0.5 font-mono text-[11px] ${
-                    isSelected ? 'text-zinc-300' : 'text-[#5C615D]'
-                  }`}
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setMobileOpenId((prev) => (prev === node.id ? null : node.id))}
+                  className="w-full p-3.5 text-left"
                 >
-                  {node.sublabel}
-                </div>
-              </button>
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`font-mono text-[10px] font-bold ${
+                        isOpen ? 'text-[#E2794E]' : 'text-[#C25227]'
+                      }`}
+                    >
+                      {meta.code}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                          isOpen ? 'bg-white/15 text-white' : 'bg-[#EAE6DD] text-[#16181A]'
+                        }`}
+                      >
+                        {node.metric}
+                      </span>
+                      <motion.span animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 ${isOpen ? 'text-[#E2794E]' : 'text-[#5C615D]'}`}
+                        />
+                      </motion.span>
+                    </div>
+                  </div>
+                  <div className="mt-1.5 font-tactical-display text-sm font-bold">
+                    {meta.title}
+                  </div>
+                  <div
+                    className={`mt-0.5 font-mono text-[11px] ${
+                      isOpen ? 'text-zinc-300' : 'text-[#5C615D]'
+                    }`}
+                  >
+                    {node.sublabel}
+                  </div>
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.24, ease: 'easeInOut' }}
+                      className="overflow-hidden"
+                    >
+                      <div className="border-t border-white/15 px-3.5 pb-4 pt-3">
+                        <p className="font-tactical-body text-sm leading-relaxed text-zinc-300">
+                          {node.details}
+                        </p>
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {node.stack.map((tech) => (
+                            <span
+                              key={tech}
+                              className="border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[11px] text-zinc-200"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             )
           })}
         </div>
 
-        {/* Selected Node Specification Drawer */}
+        {/* Desktop Selected Node Specification Drawer (lg+) */}
         <motion.div
           key={selected.id}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22 }}
-          className="mt-4 border-l-4 border-[#C25227] bg-[#16181A] p-4 text-white sm:p-5"
+          className="mt-4 hidden border-l-4 border-[#C25227] bg-[#16181A] p-4 text-white sm:p-5 lg:block"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
