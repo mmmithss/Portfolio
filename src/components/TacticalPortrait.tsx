@@ -1,4 +1,4 @@
-import { type MouseEvent, useRef } from 'react'
+import { type MouseEvent, useEffect, useRef, useState } from 'react'
 import {
   motion,
   useMotionValue,
@@ -9,26 +9,56 @@ import {
 import { PROFILE } from '../data/portfolio'
 
 /**
- * Redesigned tactical showcase portrait for /canvas:
+ * Redesigned tactical showcase portrait for /portfolio:
  * - Layered along the Z-axis (background reticle -> portrait plane -> foreground HUD badges)
  * - Scroll-reactive Z-depth recession & parallax separation
+ * - Keeps desktop behavior side-by-side, while staying solid longer on vertically stacked smaller screens
  * - Strictly non-draggable and non-copyable via pointer-events lock, protective shield, and drag/context guards
  */
 export function TacticalPortrait() {
   const stageRef = useRef<HTMLDivElement>(null)
+  const [isDesktop, setIsDesktop] = useState(true)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const sync = () => setIsDesktop(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+
   const { scrollY } = useScroll()
+  const { scrollYProgress: mobileProgress } = useScroll({
+    target: stageRef,
+    offset: ['start end', 'end start'],
+  })
 
   const smoothScroll = useSpring(scrollY, {
     stiffness: 85,
     damping: 20,
     mass: 0.9,
   })
+  const smoothMobile = useSpring(mobileProgress, {
+    stiffness: 90,
+    damping: 22,
+  })
 
-  // Z-axis scroll choreography: portrait tilts back and drifts in 3D space as user scrolls
-  const stageZ = useTransform(smoothScroll, [0, 260, 520], [0, -55, -140])
-  const stageY = useTransform(smoothScroll, [0, 260, 520], [0, 22, 64])
-  const stageRotateX = useTransform(smoothScroll, [0, 260, 520], [0, 7, 15])
-  const stageOpacity = useTransform(smoothScroll, [0, 240, 480], [1, 0.92, 0.2])
+  // Desktop side-by-side Z-axis scroll choreography
+  const desktopStageZ = useTransform(smoothScroll, [0, 260, 520], [0, -55, -140])
+  const desktopStageY = useTransform(smoothScroll, [0, 260, 520], [0, 22, 64])
+  const desktopStageRotateX = useTransform(smoothScroll, [0, 260, 520], [0, 7, 15])
+  const desktopStageOpacity = useTransform(smoothScroll, [0, 240, 480], [1, 0.92, 0.2])
+
+  // Mobile/Tablet stacked Z-axis choreography: stays 100% solid & crisp while in view, fades only as it leaves top
+  const mobileStageZ = useTransform(smoothMobile, [0, 0.72, 1], [0, 0, -90])
+  const mobileStageY = useTransform(smoothMobile, [0, 0.72, 1], [0, 0, 36])
+  const mobileStageRotateX = useTransform(smoothMobile, [0, 0.72, 1], [0, 0, 10])
+  const mobileStageOpacity = useTransform(smoothMobile, [0, 0.76, 1], [1, 1, 0.35])
+
+  const stageZ = isDesktop ? desktopStageZ : mobileStageZ
+  const stageY = isDesktop ? desktopStageY : mobileStageY
+  const stageRotateX = isDesktop ? desktopStageRotateX : mobileStageRotateX
+  const stageOpacity = isDesktop ? desktopStageOpacity : mobileStageOpacity
 
   // Independent Z-plane offsets that separate foreground & background elements on scroll
   const backReticleZ = useTransform(smoothScroll, [0, 420], [-55, -120])

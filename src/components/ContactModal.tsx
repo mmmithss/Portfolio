@@ -1,6 +1,6 @@
 import { type FormEvent, useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, Copy, FileDown, Mail, Phone, Send, X } from 'lucide-react'
+import { AlertCircle, Check, CheckCircle2, Copy, FileDown, Mail, Phone, Send, X } from 'lucide-react'
 import { PROFILE } from '../data/portfolio'
 
 interface ContactModalProps {
@@ -13,8 +13,9 @@ export function ContactModal({ open, onClose }: ContactModalProps) {
   const [email, setEmail] = useState('')
   const [subject, setSubject] = useState('')
   const [message, setMessage] = useState('')
-  const [copiedField, setCopiedField] = useState<'email' | 'phone' | 'draft' | null>(null)
-  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'mailto'>('idle')
+  const [copiedField, setCopiedField] = useState<'email' | 'phone' | null>(null)
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+  const [statusMessage, setStatusMessage] = useState('')
 
   useEffect(() => {
     if (!open) return
@@ -25,13 +26,13 @@ export function ContactModal({ open, onClose }: ContactModalProps) {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [open, onClose])
 
-  async function copyText(text: string, field: 'email' | 'phone' | 'draft') {
+  async function copyText(text: string, field: 'email' | 'phone') {
     try {
       await navigator.clipboard.writeText(text)
       setCopiedField(field)
       window.setTimeout(() => setCopiedField(null), 2200)
     } catch {
-      // Fallback ignored if clipboard blocked
+      // Clipboard API unavailable
     }
   }
 
@@ -39,35 +40,57 @@ export function ContactModal({ open, onClose }: ContactModalProps) {
     e.preventDefault()
     if (!name.trim() || !email.trim() || !message.trim()) return
 
-    const endpoint = import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined
-    if (endpoint) {
-      setStatus('sending')
-      try {
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ name, email, subject, message }),
-        })
-        if (res.ok) {
-          setStatus('sent')
-          setName('')
-          setEmail('')
-          setSubject('')
-          setMessage('')
-          return
-        }
-      } catch {
-        // Fall through to mailto + copy fallback
-      }
-    }
+    setStatus('sending')
+    setStatusMessage('')
 
     const finalSubject = subject.trim() || `Portfolio Inquiry from ${name.trim()}`
-    const body = `Hi Mithilesh,\n\n${message.trim()}\n\nBest,\n${name.trim()}\n${email.trim()}`
-    const mailtoUrl = `mailto:${PROFILE.email}?subject=${encodeURIComponent(finalSubject)}&body=${encodeURIComponent(body)}`
+    const endpoint =
+      (import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined) ||
+      `https://formsubmit.co/ajax/${PROFILE.email}`
 
-    await copyText(body, 'draft')
-    setStatus('mailto')
-    window.location.href = mailtoUrl
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          subject: finalSubject,
+          _subject: finalSubject,
+          message: message.trim(),
+        }),
+      })
+
+      const data = await res.json().catch(() => null)
+      const isSuccess =
+        res.ok &&
+        data?.success !== false &&
+        data?.success !== 'false'
+
+      if (isSuccess) {
+        setStatus('sent')
+        setStatusMessage('Message sent successfully! Thanks for reaching out.')
+        setName('')
+        setEmail('')
+        setSubject('')
+        setMessage('')
+      } else {
+        setStatus('error')
+        setStatusMessage(
+          typeof data?.message === 'string' && data.message
+            ? data.message
+            : 'Failed to send message. Please try again or copy my email above.',
+        )
+      }
+    } catch {
+      setStatus('error')
+      setStatusMessage(
+        'Could not reach the mail service. Please check your connection or copy my email above.',
+      )
+    }
   }
 
   return (
@@ -111,7 +134,7 @@ export function ContactModal({ open, onClose }: ContactModalProps) {
               </button>
             </div>
 
-            {/* Direct 1-click Copy Cards + Resume */}
+            {/* Direct 1-click Copy Cards */}
             <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
               <button
                 type="button"
@@ -215,14 +238,22 @@ export function ContactModal({ open, onClose }: ContactModalProps) {
               </label>
 
               {status === 'sent' && (
-                <div className="border border-[#2F5D3A]/35 bg-[#E7EFE9] px-3 py-2 font-mono text-xs text-[#22472B]">
-                  Message sent! Thank you for reaching out.
+                <div
+                  role="status"
+                  className="flex items-center gap-2 border border-[#2F5D3A]/40 bg-[#E7EFE9] px-3 py-2.5 font-mono text-xs font-medium text-[#22472B]"
+                >
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2F5D3A]" />
+                  <span>{statusMessage}</span>
                 </div>
               )}
 
-              {status === 'mailto' && (
-                <div className="border border-[#C25227]/35 bg-[#FCECE5] px-3 py-2 font-mono text-xs text-[#8D3816]">
-                  Opening your email app with this message (and copied a backup to your clipboard).
+              {status === 'error' && (
+                <div
+                  role="alert"
+                  className="flex items-center gap-2 border border-[#C25227]/50 bg-[#FCECE5] px-3 py-2.5 font-mono text-xs font-medium text-[#8D3816]"
+                >
+                  <AlertCircle className="h-4 w-4 shrink-0 text-[#C25227]" />
+                  <span>{statusMessage}</span>
                 </div>
               )}
 
